@@ -1,7 +1,7 @@
 ﻿namespace for_violka.DTOs;
 
 public record AppointmentResponse(
-    int id,
+    int Id,
     string PatientName,
     string DoctorName,
     string Specialty,

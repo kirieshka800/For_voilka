@@ -31,22 +31,22 @@ public class AppointmentService : IAppointmentService
 
       IQueryable<Appointment> query = _dbContext.Appointments
          .AsNoTracking()
-         .Where(a => !a.IsCanseled && a.Date >= DateTime.UtcNow);
+         .Where(a => !a.IsCanceled && a.Date >= DateTime.UtcNow);
 
       if (!string.IsNullOrWhiteSpace(specialty))
       {
          string normalizedSpecialty = specialty.Trim();
-         query = query.Where(a => a.Speciality == normalizedSpecialty);
+         query = query.Where(a => a.Specialty == normalizedSpecialty);
       }
 
       List<AppointmentResponse> result = await query
          .OrderBy(a => a.Date)
          .Take(safeLimit)
          .Select(a => new AppointmentResponse(
-            a.id,
-            a.Patientname,
-            a.Doctorname,
-            a.Speciality,
+            a.Id,
+            a.PatientName,
+            a.DoctorName,
+            a.Specialty,
             a.Date
          ))
          .ToListAsync(cancellationToken);
