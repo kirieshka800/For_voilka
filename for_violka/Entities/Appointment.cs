@@ -1,4 +1,4 @@
-﻿namespace for_violka.Entities;
+namespace ForViolka.Entities;
 
 public class Appointment
 {

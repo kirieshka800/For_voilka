@@ -1,26 +1,20 @@
-﻿using for_violka.Services;
+using ForViolka.Dtos;
+using ForViolka.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace for_violka.Controllers;
+namespace ForViolka.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AppointmentsController : ControllerBase
+public class AppointmentsController(IAppointmentService appointmentService) : ControllerBase
 {
-    private readonly IAppointmentService _appointmentService;
-
-    public AppointmentsController(IAppointmentService appointmentService)
-    {
-        _appointmentService = appointmentService;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> GetUpcoming(
+    public async Task<ActionResult<IReadOnlyList<AppointmentResponse>>> GetUpcomingAsync(
         [FromQuery] string? specialty,
         [FromQuery] int limit = 10,
         CancellationToken cancellationToken = default)
     {
-        var appointments = await _appointmentService.GetUpcomingAsync(
+        var appointments = await appointmentService.GetUpcomingAsync(
             specialty,
             limit,
             cancellationToken);

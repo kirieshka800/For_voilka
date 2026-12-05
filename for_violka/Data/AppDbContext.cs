@@ -1,12 +1,9 @@
-﻿using for_violka.Entities;
+using ForViolka.Entities;
 using Microsoft.EntityFrameworkCore;
-namespace for_violka.Data;
 
-public class AppDbContext : DbContext
+namespace ForViolka.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-    {
-        
-    }
-    public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 }

@@ -1,56 +1,38 @@
-﻿using for_violka.Data;
-using for_violka.DTOs;
-using for_violka.Entities;
-
-namespace for_violka.Services;
+using ForViolka.Data;
+using ForViolka.Dtos;
+using ForViolka.Entities;
 using Microsoft.EntityFrameworkCore;
 
-public class AppointmentService : IAppointmentService
+namespace ForViolka.Services;
+
+public class AppointmentService(AppDbContext dbContext) : IAppointmentService
 {
-   private readonly AppDbContext _dbContext;
+    public async Task<IReadOnlyList<AppointmentResponse>> GetUpcomingAsync(
+        string? specialty,
+        int limit = 10,
+        CancellationToken cancellationToken = default)
+    {
+        var safeLimit = limit <= 0 ? 10 : Math.Min(limit, 50);
+        var now = DateTime.UtcNow;
+        IQueryable<Appointment> query = dbContext.Appointments
+            .AsNoTracking()
+            .Where(appointment => !appointment.IsCanceled && appointment.Date >= now);
 
-   public AppointmentService(AppDbContext dbContext)
-   {
-      _dbContext = dbContext;
-   }
+        if (!string.IsNullOrWhiteSpace(specialty))
+        {
+            var normalizedSpecialty = specialty.Trim();
+            query = query.Where(appointment => appointment.Specialty == normalizedSpecialty);
+        }
 
-   public async Task<IReadOnlyList<AppointmentResponse>> GetUpcomingAsync(
-      string? specialty,
-      int limit = 10,
-      CancellationToken cancellationToken = default)
-   {
-      int safeLimit = limit;
-      if (safeLimit <= 0)
-      {
-         safeLimit = 10;
-      }
-      else if (safeLimit > 50)
-      {
-         safeLimit = 50;
-      }
-
-      IQueryable<Appointment> query = _dbContext.Appointments
-         .AsNoTracking()
-         .Where(a => !a.IsCanceled && a.Date >= DateTime.UtcNow);
-
-      if (!string.IsNullOrWhiteSpace(specialty))
-      {
-         string normalizedSpecialty = specialty.Trim();
-         query = query.Where(a => a.Specialty == normalizedSpecialty);
-      }
-
-      List<AppointmentResponse> result = await query
-         .OrderBy(a => a.Date)
-         .Take(safeLimit)
-         .Select(a => new AppointmentResponse(
-            a.Id,
-            a.PatientName,
-            a.DoctorName,
-            a.Specialty,
-            a.Date
-         ))
-         .ToListAsync(cancellationToken);
-
-      return result;
-   }
+        return await query
+            .OrderBy(appointment => appointment.Date)
+            .ThenBy(appointment => appointment.Id)
+            .Take(safeLimit)
+            .Select(appointment => new AppointmentResponse(
+                appointment.Id,
+                appointment.DoctorName,
+                appointment.Specialty,
+                appointment.Date))
+            .ToListAsync(cancellationToken);
+    }
 }
