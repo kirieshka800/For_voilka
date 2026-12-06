@@ -1,12 +1,11 @@
-﻿using for_violka.DTOs;
-using for_violka.Entities;
+using ForViolka.Dtos;
 
-namespace for_violka.Services;
+namespace ForViolka.Services;
 
 public interface IAppointmentService
 {
     Task<IReadOnlyList<AppointmentResponse>> GetUpcomingAsync(
         string? specialty,
-        int limit=10,
-        CancellationToken cancellationToken = default); 
+        int limit = 10,
+        CancellationToken cancellationToken = default);
 }
